@@ -1,0 +1,45 @@
+name: Deploy (production)
+
+# Publishes the production site to GitHub Pages on every push to main.
+# Pages serves the `gh-pages` branch; PR previews live under pr-preview/ on the
+# same branch (see preview.yml), so we keep those files when publishing.
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          # Project site is served under /girocodegenerator/.
+          VITE_BASE: /girocodegenerator/
+
+      - name: Publish to gh-pages
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          keep_files: true # preserve pr-preview/ subdirectories
+          user_name: 'github-actions[bot]'
+          user_email: 'github-actions[bot]@users.noreply.github.com'

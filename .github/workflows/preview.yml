@@ -1,0 +1,44 @@
+name: Deploy (PR preview)
+
+# Deploys a live preview for every pull request to
+# https://<owner>.github.io/girocodegenerator/pr-preview/pr-<N>/
+# and tears it down when the PR is closed. Uses the same gh-pages branch as
+# production, under the pr-preview/ prefix.
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: preview-${{ github.event.number }}
+  cancel-in-progress: true
+
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        if: github.event.action != 'closed'
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+        if: github.event.action != 'closed'
+
+      - name: Build
+        if: github.event.action != 'closed'
+        run: npm run build
+        env:
+          VITE_BASE: /girocodegenerator/pr-preview/pr-${{ github.event.number }}/
+
+      - name: Deploy / update / remove preview
+        uses: rossjrw/pr-preview-action@v1
+        with:
+          source-dir: ./dist

@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+*.local
+.DS_Store
+
+# Editor/tooling
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Env
+.env
+.env.*
+!.env.example
+
+# Logs
+npm-debug.log*
+*.log
+
+# Local agent/harness config
+.claude/
